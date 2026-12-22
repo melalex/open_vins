@@ -210,6 +210,12 @@ public:
    * @param state Pointer to state
    * @param last_w The estimated angular velocity at cloning time (used to estimate imu-cam time offset)
    */
+  /**
+   * @brief ugv-copilot: sets a variable's covariance to `prior` and its cross-covariances to zero
+   * (a value the caller just set, independent of the rest of the state).
+   */
+  static void reset_covariance(std::shared_ptr<State> state, std::shared_ptr<ov_type::Type> variable, const Eigen::MatrixXd &prior);
+
   static void augment_clone(std::shared_ptr<State> state, Eigen::Matrix<double, 3, 1> last_w);
 
   /**

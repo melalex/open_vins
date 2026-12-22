@@ -643,3 +643,13 @@ void StateHelper::marginalize_slam(std::shared_ptr<State> state) {
     }
   }
 }
+
+void StateHelper::reset_covariance(std::shared_ptr<State> state, std::shared_ptr<Type> variable, const Eigen::MatrixXd &prior) {
+  assert(variable->id() >= 0);
+  assert(prior.rows() == variable->size() && prior.cols() == variable->size());
+  const int id = variable->id();
+  const int size = variable->size();
+  state->_Cov.block(id, 0, size, state->_Cov.cols()).setZero();
+  state->_Cov.block(0, id, state->_Cov.rows(), size).setZero();
+  state->_Cov.block(id, id, size, size) = prior;
+}

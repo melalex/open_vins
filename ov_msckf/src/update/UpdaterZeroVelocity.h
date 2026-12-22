@@ -69,6 +69,14 @@ public:
                       std::shared_ptr<Propagator> prop, double gravity_mag, double zupt_max_velocity, double zupt_noise_multiplier,
                       double zupt_max_disparity);
 
+  /// ugv-copilot: an accepted update the IMU's standstill test (its chi2 alone) backs also resets
+  /// v_IinG to zero with this 1-sigma (m/s); 0 = off. Upstream leaves the velocity as it was and
+  /// does not propagate while the update holds: a velocity the filter had when it engaged survives
+  /// the stop (and its updates move it through the cross-covariances), then propagates on driving
+  /// off. The IMU test's |v| < zupt_max_velocity bound is left out here: the held velocity is what
+  /// is wrong. The disparity alone (which also passes mid-drive) does not reset it.
+  double zupt_velocity_sigma = 0.0;
+
   /**
    * @brief Feed function for inertial data
    * @param message Contains our timestamp and inertial information

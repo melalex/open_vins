@@ -239,8 +239,8 @@ bool UpdaterZeroVelocity::try_update(std::shared_ptr<State> state, double timest
 
   // Check if we are currently zero velocity
   // We need to pass the chi2 and not be above our velocity threshold
-  const bool zupt_rejected =
-      !disparity_passed && (chi2 > _options.chi2_multipler * chi2_check || state->_imu->vel().norm() > _zupt_max_velocity);
+  const bool imu_still = chi2 <= _options.chi2_multipler * chi2_check;
+  const bool zupt_rejected = !disparity_passed && (!imu_still || state->_imu->vel().norm() > _zupt_max_velocity);
   NisLog::instance().record(NisLog::ZUPT, state->_timestamp, chi2, (int)res.rows(), !zupt_rejected);
   if (zupt_rejected) {
     last_zupt_state_timestamp = 0.0;
@@ -279,6 +279,19 @@ bool UpdaterZeroVelocity::try_update(std::shared_ptr<State> state, double timest
     // Finally move the state time forward
     StateHelper::EKFUpdate(state, Hx_order, H, res, R);
     state->_timestamp = timestamp;
+
+    // ugv-copilot: standing still is v_IinG = 0 too (zupt_velocity_sigma): the velocity is set,
+    // decorrelated from the rest - its error came from the hold not propagating, not from the
+    // biases or the attitude, which a measurement through the cross-covariances would corrupt.
+    if (zupt_velocity_sigma > 0.0 && !integrated_accel_constraint && imu_still) {
+      Eigen::MatrixXd value = state->_imu->value();
+      value.block(7, 0, 3, 1).setZero();
+      state->_imu->set_value(value);
+      Eigen::MatrixXd fej = state->_imu->fej();
+      fej.block(7, 0, 3, 1).setZero();
+      state->_imu->set_fej(fej);
+      StateHelper::reset_covariance(state, state->_imu->v(), std::pow(zupt_velocity_sigma, 2) * Eigen::Matrix3d::Identity());
+    }
 
   } else {
 

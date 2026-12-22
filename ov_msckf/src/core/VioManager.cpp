@@ -160,6 +160,7 @@ VioManager::VioManager(VioManagerOptions &params_) : thread_init_running(false),
     updaterZUPT = std::make_shared<UpdaterZeroVelocity>(params.zupt_options, params.imu_noises, trackFEATS->get_feature_database(),
                                                         propagator, params.gravity_mag, params.zupt_max_velocity,
                                                         params.zupt_noise_multiplier, params.zupt_max_disparity);
+    updaterZUPT->zupt_velocity_sigma = params.zupt_velocity_sigma;
   }
 }
 
@@ -207,6 +208,7 @@ void VioManager::feed_measurement_simulation(double timestamp, const std::vector
       updaterZUPT = std::make_shared<UpdaterZeroVelocity>(params.zupt_options, params.imu_noises, trackFEATS->get_feature_database(),
                                                           propagator, params.gravity_mag, params.zupt_max_velocity,
                                                           params.zupt_noise_multiplier, params.zupt_max_disparity);
+      updaterZUPT->zupt_velocity_sigma = params.zupt_velocity_sigma;
     }
     PRINT_WARNING(RED "[SIM]: casting our tracker to a TrackSIM object!\n" RESET);
   }
