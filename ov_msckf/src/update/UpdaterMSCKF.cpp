@@ -21,6 +21,7 @@
 
 #include "UpdaterMSCKF.h"
 
+#include "NisLog.h"
 #include "UpdaterHelper.h"
 
 #include "feat/Feature.h"
@@ -222,6 +223,7 @@ void UpdaterMSCKF::update(std::shared_ptr<State> state, std::vector<std::shared_
     }
 
     // Check if we should delete or not
+    NisLog::instance().record(NisLog::MSCKF, state->_timestamp, chi2, (int)res.rows(), chi2 <= _options.chi2_multipler * chi2_check);
     if (chi2 > _options.chi2_multipler * chi2_check) {
       (*it2)->to_delete = true;
       it2 = feature_vec.erase(it2);

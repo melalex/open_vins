@@ -21,6 +21,7 @@
 
 #include "UpdaterZeroVelocity.h"
 
+#include "NisLog.h"
 #include "UpdaterHelper.h"
 
 #include "feat/FeatureDatabase.h"
@@ -238,7 +239,10 @@ bool UpdaterZeroVelocity::try_update(std::shared_ptr<State> state, double timest
 
   // Check if we are currently zero velocity
   // We need to pass the chi2 and not be above our velocity threshold
-  if (!disparity_passed && (chi2 > _options.chi2_multipler * chi2_check || state->_imu->vel().norm() > _zupt_max_velocity)) {
+  const bool zupt_rejected =
+      !disparity_passed && (chi2 > _options.chi2_multipler * chi2_check || state->_imu->vel().norm() > _zupt_max_velocity);
+  NisLog::instance().record(NisLog::ZUPT, state->_timestamp, chi2, (int)res.rows(), !zupt_rejected);
+  if (zupt_rejected) {
     last_zupt_state_timestamp = 0.0;
     last_zupt_count = 0;
     PRINT_DEBUG(YELLOW "[ZUPT]: rejected |v_IinG| = %.3f (chi2 %.3f > %.3f)\n" RESET, state->_imu->vel().norm(), chi2,

@@ -21,6 +21,7 @@
 
 #include "UpdaterSLAM.h"
 
+#include "NisLog.h"
 #include "UpdaterHelper.h"
 
 #include "feat/Feature.h"
@@ -407,6 +408,7 @@ void UpdaterSLAM::update(std::shared_ptr<State> state, std::vector<std::shared_p
     // Check if we should delete or not
     double chi2_multipler =
         ((int)feat.featid < state->_options.max_aruco_features) ? _options_aruco.chi2_multipler : _options_slam.chi2_multipler;
+    NisLog::instance().record(NisLog::SLAM, state->_timestamp, chi2, (int)res.rows(), chi2 <= chi2_multipler * chi2_check);
     if (chi2 > chi2_multipler * chi2_check) {
       if ((int)feat.featid < state->_options.max_aruco_features) {
         PRINT_WARNING(YELLOW "[SLAM-UP]: rejecting aruco tag %d for chi2 thresh (%.3f > %.3f)\n" RESET, (int)feat.featid, chi2,
